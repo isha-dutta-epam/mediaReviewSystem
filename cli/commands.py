@@ -4,7 +4,7 @@ from services.media_service import (
     search_media,
     get_top_rated
 )
-
+from services.recommendation_service import RecommendationService
 from services.review_service import (
     submit_review,
     get_media_reviews
@@ -77,8 +77,30 @@ def run_command(args):
 
         except ValueError as error:
             print(f"[ERROR] {error}")
+    if args.recommend is not None:
 
-    # Day 2: View reviews
+        service = RecommendationService()
+
+        recommendations = service.get_recommendations_for_user(
+            user_id=args.recommend,
+            limit=5
+        )
+
+        print("\n--- Personalized Recommendations ---")
+
+        if not recommendations:
+            print("No personalized recommendations found.")
+        else:
+            for item in recommendations:
+
+                print(
+                    f"ID: {item['media_id']} | "
+                    f"Title: {item['title']} | "
+                    f"Genre: {item['genre']} | "
+                    f"Average: {item['average_rating']}/5 | "
+                    f"Reviews: {item['review_count']}"
+                )
+     # Day 2: View reviews
     elif args.reviews is not None:
         try:
             reviews = get_media_reviews(args.reviews)

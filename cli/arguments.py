@@ -40,5 +40,11 @@ def create_parser():
         metavar="MEDIA_ID",
         help="View reviews for a media item"
     )
+    parser.add_argument(
+        "--recommend",
+        type=int,
+        metavar="USER_ID",
+        help="Recommend media for user"
+    )
 
     return parser
