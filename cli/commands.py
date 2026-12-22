@@ -5,11 +5,16 @@ from services.media_service import (
     get_top_rated
 )
 
+from services.review_service import (
+    submit_review,
+    get_media_reviews
+)
+
 
 def run_command(args):
 
+    # Day 1: List media
     if args.list:
-
         media_list = list_media()
 
         if not media_list:
@@ -23,8 +28,8 @@ def run_command(args):
 
         print("-" * 23)
 
+    # Day 1: Search media
     elif args.search:
-
         results = search_media(args.search)
 
         if not results:
@@ -38,8 +43,8 @@ def run_command(args):
 
         print("-" * (24 + len(args.search)))
 
+    # Day 1: Top rated
     elif args.top_rated:
-
         results = get_top_rated()
 
         print("\n--- Top-Rated Media ---")
@@ -51,6 +56,44 @@ def run_command(args):
             )
 
         print("-" * 25)
+
+    # Day 2: Submit review
+    elif args.review:
+        try:
+            media_id = int(args.review[0])
+            user_id = int(args.review[1])
+            rating = int(args.review[2])
+            comment = args.review[3]
+
+            review = submit_review(
+                media_id,
+                user_id,
+                rating,
+                comment
+            )
+
+            print("\n[INFO] Review submitted successfully!")
+            print(review.get_details())
+
+        except ValueError as error:
+            print(f"[ERROR] {error}")
+
+    # Day 2: View reviews
+    elif args.reviews is not None:
+        try:
+            reviews = get_media_reviews(args.reviews)
+
+            if not reviews:
+                print("No reviews found for this media.")
+                return
+
+            print("\n--- Media Reviews ---")
+
+            for review in reviews:
+                print(review.get_details())
+
+        except ValueError as error:
+            print(f"[ERROR] {error}")
 
     else:
         print("Please provide a valid command.")

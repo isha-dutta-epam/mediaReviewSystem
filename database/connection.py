@@ -2,13 +2,14 @@
 import sqlite3
 from pathlib import Path
 
+
 # Project root directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Database will be created inside data folder
+# Database file path
 DB_NAME = BASE_DIR / "data" / "media_review.db"
 
-# SQL schema file
+# SQL schema file path
 SCHEMA_FILE = BASE_DIR / "database" / "schema.sql"
 
 
@@ -51,6 +52,7 @@ def seed_data(cursor):
 
 
 def init_db():
+
     # Ensure data folder exists
     DB_NAME.parent.mkdir(parents=True, exist_ok=True)
 
@@ -63,7 +65,6 @@ def init_db():
         conn.executescript(schema)
 
         cursor = conn.cursor()
-
         cursor.execute("SELECT COUNT(*) FROM media")
 
         if cursor.fetchone()[0] == 0:
