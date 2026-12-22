@@ -1,5 +1,6 @@
 
 import argparse
+from html import parser
 
 
 def create_parser():
@@ -46,5 +47,17 @@ def create_parser():
         metavar="USER_ID",
         help="Recommend media for user"
     )
+    parser.add_argument(
+    "--bulk-review",
+    type=str,
+    metavar="FILE_NAME",
+    help="Submit multiple reviews from a CSV file"
+)
+
+    parser.add_argument(
+    "--user-id",
+    type=int,
+    help="User ID for bulk review submission"
+)
 
     return parser
