@@ -59,5 +59,17 @@ def create_parser():
     type=int,
     help="User ID for bulk review submission"
 )
+    parser.add_argument(
+    "--notification",
+    type=int,
+    metavar="MEDIA_ID",
+    help="Get notifications for a particular media"
+)
+    parser.add_argument(
+    "--workers",
+    type=int,
+    default=4,
+    help="Number of worker threads"
+)
 
     return parser

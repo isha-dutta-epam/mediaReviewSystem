@@ -138,7 +138,7 @@ from services.media_service import (
 )
 
 from services.recommendation_service import RecommendationService
-
+from services.notification_service import NotificationService
 from services.review_service import (
     submit_review,
     get_media_reviews,
@@ -179,6 +179,11 @@ def run_command(args):
         print("-" * (24 + len(args.search)))
 
     # Day 1: Top rated
+    elif args.notification:
+
+        service = NotificationService()
+
+        service.get_notifications(args.notification)
     elif args.top_rated:
         results = get_top_rated()
 
@@ -245,9 +250,9 @@ def run_command(args):
             return
 
         submit_bulk_reviews(
-            file_name=args.bulk_review,
-            user_id=args.user_id
-        )
+        args.bulk_review,
+        args.user_id
+    )
 
     # Day 2: View reviews
     elif args.reviews is not None:
