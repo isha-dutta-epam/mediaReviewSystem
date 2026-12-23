@@ -1,0 +1,5 @@
+2026-12-23 18:01:06,592 | INFO | Logging system started
+2026-12-23 18:01:06,593 | WARNING | Test warning
+2026-12-23 18:01:06,593 | ERROR | Test error
+2026-12-23 18:11:18,706 | INFO | Review submitted successfully | Media ID: 1 | User ID: 1 | Review ID: 74
+2026-12-23 18:30:46,379 | INFO | Review submitted successfully | Media ID: 1 | User ID: 1 | Review ID: 75
