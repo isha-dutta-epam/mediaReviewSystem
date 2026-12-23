@@ -1,14 +1,34 @@
-
 import argparse
-from html import parser
 
 
 def create_parser():
+
     parser = argparse.ArgumentParser(
         description="CLI-based Media Review System"
     )
 
-    # Day 1 commands
+    # Authentication
+    parser.add_argument(
+        "--register",
+        nargs=2,
+        metavar=("USERNAME", "PASSWORD"),
+        help="Register a new user"
+    )
+
+    parser.add_argument(
+        "--login",
+        nargs=2,
+        metavar=("USERNAME", "PASSWORD"),
+        help="Login and generate JWT token"
+    )
+
+    parser.add_argument(
+        "--token",
+        type=str,
+        help="JWT authentication token"
+    )
+
+    # Media commands
     parser.add_argument(
         "--list",
         action="store_true",
@@ -27,12 +47,12 @@ def create_parser():
         help="Get top-rated media"
     )
 
-    # Day 2 commands
+    # Review commands
     parser.add_argument(
         "--review",
-        nargs=4,
-        metavar=("MEDIA_ID", "USER_ID", "RATING", "COMMENT"),
-        help="Submit a review"
+        nargs=3,
+        metavar=("MEDIA_ID", "RATING", "COMMENT"),
+        help="Submit review using JWT authentication"
     )
 
     parser.add_argument(
@@ -41,35 +61,33 @@ def create_parser():
         metavar="MEDIA_ID",
         help="View reviews for a media item"
     )
+
     parser.add_argument(
         "--recommend",
         type=int,
         metavar="USER_ID",
         help="Recommend media for user"
     )
-    parser.add_argument(
-    "--bulk-review",
-    type=str,
-    metavar="FILE_NAME",
-    help="Submit multiple reviews from a CSV file"
-)
 
     parser.add_argument(
-    "--user-id",
-    type=int,
-    help="User ID for bulk review submission"
-)
+        "--bulk-review",
+        type=str,
+        metavar="FILE_NAME",
+        help="Submit multiple reviews from CSV"
+    )
+
     parser.add_argument(
-    "--notification",
-    type=int,
-    metavar="MEDIA_ID",
-    help="Get notifications for a particular media"
-)
+        "--notification",
+        type=int,
+        metavar="MEDIA_ID",
+        help="Get notifications for a media item"
+    )
+
     parser.add_argument(
-    "--workers",
-    type=int,
-    default=4,
-    help="Number of worker threads"
-)
+        "--workers",
+        type=int,
+        default=4,
+        help="Number of worker threads"
+    )
 
     return parser

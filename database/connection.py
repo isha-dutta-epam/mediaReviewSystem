@@ -1,28 +1,25 @@
-
 import sqlite3
 from pathlib import Path
 
 
-# Project root directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Database file path
 DB_NAME = BASE_DIR / "data" / "media_review.db"
 
-# SQL schema file path
 SCHEMA_FILE = BASE_DIR / "database" / "schema.sql"
 
 
 def get_connection():
+
     conn = sqlite3.connect(DB_NAME)
 
-    # Enable foreign key checking
     conn.execute("PRAGMA foreign_keys = ON")
 
     return conn
 
 
 def seed_data(cursor):
+
     sample_media = [
         ("Inception", "movie", "Sci-Fi"),
         ("Breaking Bad", "web_show", "Drama"),
@@ -53,18 +50,33 @@ def seed_data(cursor):
 
 def init_db():
 
-    # Ensure data folder exists
     DB_NAME.parent.mkdir(parents=True, exist_ok=True)
 
     conn = get_connection()
 
     try:
+
         with open(SCHEMA_FILE, "r", encoding="utf-8") as file:
             schema = file.read()
 
         conn.executescript(schema)
 
         cursor = conn.cursor()
+
+        # Migration for existing databases
+        cursor.execute("PRAGMA table_info(users)")
+
+        columns = [
+            column[1]
+            for column in cursor.fetchall()
+        ]
+
+        if "password_hash" not in columns:
+
+            cursor.execute(
+                "ALTER TABLE users ADD COLUMN password_hash TEXT"
+            )
+
         cursor.execute("SELECT COUNT(*) FROM media")
 
         if cursor.fetchone()[0] == 0:

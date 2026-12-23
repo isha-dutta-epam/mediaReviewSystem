@@ -1,0 +1,76 @@
+from database.user_repository import (
+    create_user,
+    get_user_by_username,
+    set_password_for_existing_user
+)
+
+from auth.password_utils import (
+    hash_password,
+    verify_password
+)
+
+from auth.jwt_handler import generate_token
+
+
+def register_user(username, password):
+
+    username = username.strip()
+
+    if not username:
+        raise ValueError("Username cannot be empty.")
+
+    if len(username) < 3:
+        raise ValueError("Username must contain at least 3 characters.")
+
+    if not password or len(password) < 8:
+        raise ValueError("Password must contain at least 8 characters.")
+
+    existing_user = get_user_by_username(username)
+
+    if existing_user:
+
+        user_id, stored_username, stored_hash = existing_user
+
+        # Existing seeded account: allow first-time password setup
+        if stored_hash is None:
+
+            password_hash = hash_password(password)
+
+            updated = set_password_for_existing_user(
+                user_id,
+                password_hash
+            )
+
+            if not updated:
+                raise ValueError("Account setup failed. Please try again.")
+
+            return user_id
+
+        raise ValueError("Username already exists.")
+
+    password_hash = hash_password(password)
+
+    return create_user(username, password_hash)
+
+
+def login_user(username, password):
+
+    user = get_user_by_username(username.strip())
+
+    if not user:
+        raise ValueError("Invalid username or password.")
+
+    user_id, stored_username, stored_hash = user
+
+    if not stored_hash:
+        raise ValueError("Please register your account first.")
+
+    if not verify_password(password, stored_hash):
+        raise ValueError("Invalid username or password.")
+
+    token = generate_token(
+        user_id,
+        stored_username
+    )
+
+    return token

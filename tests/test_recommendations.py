@@ -1,50 +1,175 @@
 
-class Media:
-    def __init__(self, media_id, title):
-        self.id = media_id
-        self.title = title
+from services import recommendation_service
 
 
-class Review:
-    def __init__(self, rating):
-        self.rating = rating
+def test_recommendations_returned(monkeypatch):
+
+    # User previously reviewed Action genre with rating 5
+    user_reviews = [
+        (1, 1, "Good movie", 5)
+    ]
+
+    media_list = [
+        (1, "Inception", "Movie", "Action", 4.5),
+        (2, "Interstellar", "Movie", "Action", 4.8),
+        (3, "Comedy Show", "WebShow", "Comedy", 4.2)
+    ]
+
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_reviews_by_user",
+        lambda user_id: user_reviews
+    )
+
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_media_with_average_ratings",
+        lambda: media_list
+    )
+
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_reviews_by_media",
+        lambda media_id: [(1, media_id, "Nice", 5)]
+    )
+
+    service = recommendation_service.RecommendationService()
+
+    result = service.get_recommendations_for_user(user_id=1)
+
+    assert len(result) == 1
+    assert result[0]["title"] == "Interstellar"
+    assert result[0]["genre"] == "Action"
 
 
-class FakeMediaRepository:
+def test_already_reviewed_media_not_recommended(monkeypatch):
 
-    def get_all(self):
-        return [
-            Media(1, "Inception"),
-            Media(2, "Interstellar"),
-            Media(3, "Avatar")
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_reviews_by_user",
+        lambda user_id: [(1, 1, "Good", 5)]
+    )
+
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_media_with_average_ratings",
+        lambda: [
+            (1, "Inception", "Movie", "Action", 4.5),
+            (2, "Interstellar", "Movie", "Action", 4.8)
         ]
+    )
+
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_reviews_by_media",
+        lambda media_id: [(1, media_id, "Nice", 5)]
+    )
+
+    service = recommendation_service.RecommendationService()
+
+    result = service.get_recommendations_for_user(1)
+
+    recommended_ids = [item["media_id"] for item in result]
+
+    assert 1 not in recommended_ids
+    assert 2 in recommended_ids
 
 
-class FakeReviewRepository:
+def test_recommendation_limit(monkeypatch):
 
-    def get_by_media_id(self, media_id):
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_reviews_by_user",
+        lambda user_id: [(1, 1, "Good", 5)]
+    )
 
-        review_data = {
-            1: [9, 10, 9],
-            2: [8, 9, 10],
-            3: [7, 8]
-        }
-
-        return [
-            Review(rating)
-            for rating in review_data.get(media_id, [])
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_media_with_average_ratings",
+        lambda: [
+            (1, "Movie 1", "Movie", "Action", 4.5),
+            (2, "Movie 2", "Movie", "Action", 4.8),
+            (3, "Movie 3", "Movie", "Action", 4.2),
+            (4, "Movie 4", "Movie", "Action", 4.1)
         ]
+    )
+
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_reviews_by_media",
+        lambda media_id: [(1, media_id, "Nice", 5)]
+    )
+
+    service = recommendation_service.RecommendationService()
+
+    result = service.get_recommendations_for_user(
+        user_id=1,
+        limit=2
+    )
+
+    assert len(result) == 2
 
 
-from services.recommendation_service import RecommendationService
+def test_no_recommendations_without_user_history(monkeypatch):
+
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_reviews_by_user",
+        lambda user_id: []
+    )
+
+    service = recommendation_service.RecommendationService()
+
+    result = service.get_recommendations_for_user(user_id=1)
+
+    assert result == []
 
 
-media_repo = FakeMediaRepository()
-review_repo = FakeReviewRepository()
+def test_minimum_review_condition(monkeypatch):
 
-service = RecommendationService(media_repo, review_repo)
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_reviews_by_user",
+        lambda user_id: [(1, 1, "Good", 5)]
+    )
 
-result = service.get_top_rated_media(limit=2, min_reviews=2)
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_media_with_average_ratings",
+        lambda: [
+            (1, "Inception", "Movie", "Action", 4.5),
+            (2, "Movie A", "Movie", "Action", 4.8),
+            (3, "Movie B", "Movie", "Action", 4.2)
+        ]
+    )
 
-for item in result:
-    print(item)
+    def fake_reviews(media_id):
+
+        if media_id == 2:
+            return [(1, 2, "Good", 5)]
+
+        if media_id == 3:
+            return [
+                (1, 3, "Good", 5),
+                (2, 3, "Great", 4)
+            ]
+
+        return []
+
+    monkeypatch.setattr(
+        recommendation_service,
+        "get_reviews_by_media",
+        fake_reviews
+    )
+
+    service = recommendation_service.RecommendationService()
+
+    result = service.get_recommendations_for_user(
+        user_id=1,
+        min_reviews=2
+    )
+
+    recommended_ids = [item["media_id"] for item in result]
+
+    assert 2 not in recommended_ids
+    assert 3 in recommended_ids

@@ -1,30 +1,44 @@
-
-from observers.subject import Subject
-from observers.notification_observer import NotificationObserver
-from observers.logging_observer import LoggingObserver
+from observers.subject import ReviewSubject
 
 
-subject = Subject()
+class DummyObserver:
 
-notification = NotificationObserver()
-logger = LoggingObserver()
+    def __init__(self):
+        self.received_reviews = []
 
-# Register observers
-subject.attach(notification)
-subject.attach(logger)
+    def update(self, review):
+        self.received_reviews.append(review)
 
-# Sample review event
-review_data = {
-    "media_id": 101,
-    "user_id": 1,
-    "rating": 9,
-    "comment": "Amazing movie!"
-}
 
-# Notify observers
-subject.notify("review_submitted", review_data)
+def test_observer_attach_and_notify():
 
-# Remove observer
-subject.detach(notification)
+    subject = ReviewSubject()
+    observer = DummyObserver()
 
-print("Observer test completed!")
+    subject.attach(observer)
+
+    review = {
+        "media_id": 1,
+        "user_id": 1,
+        "rating": 5
+    }
+
+    subject.notify(review)
+
+    assert len(observer.received_reviews) == 1
+    assert observer.received_reviews[0] == review
+
+
+def test_observer_detach():
+
+    subject = ReviewSubject()
+    observer = DummyObserver()
+
+    subject.attach(observer)
+    subject.detach(observer)
+
+    review = {"media_id": 1}
+
+    subject.notify(review)
+
+    assert len(observer.received_reviews) == 0
