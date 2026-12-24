@@ -1,19 +1,24 @@
 
 import sqlite3
 import csv
-import csv
 import threading
+
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
 from cache.redis_cache import (
     get_cached_reviews,
     set_cached_reviews,
     invalidate_cached_reviews
 )
-from concurrent.futures import ThreadPoolExecutor, as_completed
+
 from database.review_repository import (
     add_review,
     get_reviews_by_media,
-    add_bulk_reviews
+    add_bulk_reviews,
+    edit_review as update_review,
+    delete_review as remove_review
 )
+
 from utils.logger import logger
 from database.connection import get_connection
 from models.review import Review
@@ -22,7 +27,8 @@ from observers.subject import ReviewSubject
 from observers.notification_observer import NotificationObserver
 
 
-# Initialize Observer Pattern
+# ---------------- OBSERVER PATTERN ----------------
+
 review_subject = ReviewSubject()
 
 notification_observer = NotificationObserver()
@@ -30,21 +36,19 @@ notification_observer = NotificationObserver()
 review_subject.attach(notification_observer)
 
 
+# ---------------- SUBMIT REVIEW ----------------
+
 def submit_review(media_id, user_id, rating, comment):
 
-    # Validate IDs
     if media_id <= 0 or user_id <= 0:
         raise ValueError("Media ID and User ID must be positive.")
 
-    # Validate rating
     if not 1 <= rating <= 5:
         raise ValueError("Rating must be between 1 and 5.")
 
-    # Validate comment
     if not comment or not comment.strip():
         raise ValueError("Comment cannot be empty.")
 
-    # Check whether media and user exist
     conn = get_connection()
 
     try:
@@ -69,8 +73,6 @@ def submit_review(media_id, user_id, rating, comment):
     finally:
         conn.close()
 
-   
-    # Save review
     try:
         review_id = add_review(
             media_id,
@@ -78,23 +80,20 @@ def submit_review(media_id, user_id, rating, comment):
             rating,
             comment.strip()
         )
+
         invalidate_cached_reviews(media_id)
+
         logger.info(
-            "Review submitted successfully | Media ID: %s | "
-            "User ID: %s | Review ID: %s",
-            media_id,
-            user_id,
-            review_id
+            "Review submitted | media_id=%s | user_id=%s | review_id=%s",
+            media_id, user_id, review_id
         )
 
     except sqlite3.IntegrityError as error:
-        logger.error("Review database error: %s", error)
-        raise ValueError(f"Could not save review: {error}") from error
+        logger.exception("Review database error")
+        raise ValueError(
+            f"Could not save review: {error}"
+        ) from error
 
-    except sqlite3.IntegrityError as error:
-        raise ValueError(f"Could not save review: {error}") from error
-
-    # Create Review object
     review = Review(
         review_id,
         media_id,
@@ -103,22 +102,24 @@ def submit_review(media_id, user_id, rating, comment):
         comment.strip()
     )
 
-    # Notify observers after successful review insertion
     review_subject.notify(review)
 
     return review
 
+
+# ---------------- GET MEDIA REVIEWS ----------------
 
 def get_media_reviews(media_id):
 
     if media_id <= 0:
         raise ValueError("Media ID must be positive.")
 
-    # Step 1: Check Redis first
     cached_reviews = get_cached_reviews(media_id)
 
     if cached_reviews is not None:
+
         print("[REDIS] Cache HIT")
+
         return [
             Review(
                 item["review_id"],
@@ -130,7 +131,6 @@ def get_media_reviews(media_id):
             for item in cached_reviews
         ]
 
-    # Step 2: If cache miss, fetch from SQLite
     print("[REDIS] Cache MISS - Fetching from SQLite")
 
     rows = get_reviews_by_media(media_id)
@@ -138,6 +138,7 @@ def get_media_reviews(media_id):
     reviews = []
 
     for row in rows:
+
         review = Review(
             row[0],
             row[1],
@@ -145,9 +146,9 @@ def get_media_reviews(media_id):
             row[3],
             row[4]
         )
+
         reviews.append(review)
 
-    # Step 3: Store fetched reviews in Redis
     reviews_data = [
         {
             "review_id": review.review_id,
@@ -163,6 +164,122 @@ def get_media_reviews(media_id):
 
     return reviews
 
+
+# ---------------- EDIT REVIEW ----------------
+
+def edit_user_review(review_id, user_id, rating, comment):
+
+    if review_id <= 0 or user_id <= 0:
+        raise ValueError("Invalid review ID or user ID.")
+
+    if not 1 <= rating <= 5:
+        raise ValueError("Rating must be between 1 and 5.")
+
+    if not comment or not comment.strip():
+        raise ValueError("Comment cannot be empty.")
+
+    # Check review ownership and retrieve media ID.
+    conn = get_connection()
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            SELECT media_id
+            FROM reviews
+            WHERE id = ? AND user_id = ?
+            """,
+            (review_id, user_id)
+        )
+
+        result = cursor.fetchone()
+
+    finally:
+        conn.close()
+
+    if result is None:
+        raise ValueError(
+            "Review not found or you are not authorized to edit it."
+        )
+
+    media_id = result[0]
+
+    updated = update_review(
+        review_id,
+        user_id,
+        rating,
+        comment.strip()
+    )
+
+    if not updated:
+        raise ValueError("Review could not be updated.")
+
+    invalidate_cached_reviews(media_id)
+
+    logger.info(
+        "Review updated | review_id=%s | user_id=%s",
+        review_id, user_id
+    )
+
+    print("Review updated successfully.")
+
+    return True
+
+
+# ---------------- DELETE REVIEW ----------------
+
+def delete_user_review(review_id, user_id):
+
+    if review_id <= 0 or user_id <= 0:
+        raise ValueError("Invalid review ID or user ID.")
+
+    # Retrieve media ID only if the review belongs to this user.
+    conn = get_connection()
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            SELECT media_id
+            FROM reviews
+            WHERE id = ? AND user_id = ?
+            """,
+            (review_id, user_id)
+        )
+
+        result = cursor.fetchone()
+
+    finally:
+        conn.close()
+
+    if result is None:
+        raise ValueError(
+            "Review not found or you are not authorized to delete it."
+        )
+
+    media_id = result[0]
+
+    deleted = remove_review(review_id, user_id)
+
+    if not deleted:
+        raise ValueError("Review could not be deleted.")
+
+    invalidate_cached_reviews(media_id)
+
+    logger.info(
+        "Review deleted | review_id=%s | user_id=%s",
+        review_id, user_id
+    )
+
+    print("Review deleted successfully.")
+
+    return True
+
+
+# ---------------- BULK REVIEW ----------------
+
 def submit_bulk_reviews(file_name, user_id, max_workers=4):
 
     if user_id <= 0:
@@ -173,7 +290,6 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
 
     reviews = []
 
-    # Step 1: Read and validate CSV
     with open(file_name, "r", newline="", encoding="utf-8-sig") as file:
 
         reader = csv.DictReader(file)
@@ -219,7 +335,6 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
         print("No valid reviews found.")
         return
 
-    # Step 2: Process each review using a separate worker thread
     inserted = 0
     failed = 0
 
@@ -251,7 +366,6 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
                 thread_name
             )
 
-    # Step 3: Execute reviews concurrently
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
 
         futures = [
@@ -281,13 +395,13 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
                     f"Thread: {thread_name}"
                 )
 
-    # Step 4: Final summary
     print("\n--- Bulk Review Summary ---")
     print(f"Successful reviews: {inserted}")
     print(f"Failed reviews: {failed}")
     print("---------------------------")
+
     logger.info(
-    "Bulk review completed | Successful: %s | Failed: %s",
-    inserted,
-    failed
-)
+        "Bulk review completed | Successful: %s | Failed: %s",
+        inserted,
+        failed
+    )

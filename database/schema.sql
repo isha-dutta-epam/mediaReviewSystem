@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     FOREIGN KEY(media_id) REFERENCES media(id),
     FOREIGN KEY(user_id) REFERENCES users(id)
 );
+
 CREATE TABLE IF NOT EXISTS notifications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     review_id INTEGER NOT NULL,
     message TEXT NOT NULL,
     is_read INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (media_id) REFERENCES media(id),
@@ -35,6 +37,7 @@ CREATE TABLE IF NOT EXISTS notifications (
 
     UNIQUE(user_id, review_id)
 );
+
 CREATE TABLE IF NOT EXISTS favorites (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,

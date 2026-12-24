@@ -3,3 +3,266 @@
 2026-12-23 18:01:06,593 | ERROR | Test error
 2026-12-23 18:11:18,706 | INFO | Review submitted successfully | Media ID: 1 | User ID: 1 | Review ID: 74
 2026-12-23 18:30:46,379 | INFO | Review submitted successfully | Media ID: 1 | User ID: 1 | Review ID: 75
+2026-12-24 13:24:59,076 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 13:56:11,922 | WARNING | Login failed | username=alice | error=Invalid username or password.
+2026-12-24 13:56:22,988 | WARNING | Login failed | username=alice | error=Invalid username or password.
+2026-12-24 13:57:05,934 | INFO | User registered | username=isha123
+2026-12-24 13:57:21,001 | INFO | User login successful | username=isha123
+2026-12-24 14:11:44,223 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 14:11:52,551 | INFO | User login successful | username=isha123
+2026-12-24 14:11:58,831 | INFO | Media added successfully | ID=6 | Title=The Dark Knight | Type=movie
+2026-12-24 14:11:58,832 | INFO | Media added by user_id=20 | media_id=6
+2026-12-24 14:15:15,431 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 14:16:41,230 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 14:16:43,680 | INFO | User login successful | username=isha123
+2026-12-24 14:18:14,957 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 14:18:17,924 | INFO | User login successful | username=isha123
+2026-12-24 14:18:20,752 | INFO | Favorite added | user_id=20 | media_id=1
+2026-12-24 14:18:20,752 | INFO | User favorite added | user_id=20 | media_id=1
+2026-12-24 14:18:35,390 | INFO | Favorites viewed | user_id=20 | count=1
+2026-12-24 14:18:43,633 | INFO | Favorite added | user_id=20 | media_id=2
+2026-12-24 14:18:43,634 | INFO | User favorite added | user_id=20 | media_id=2
+2026-12-24 14:18:46,622 | INFO | Favorites viewed | user_id=20 | count=2
+2026-12-24 14:18:56,726 | INFO | Favorite removed | user_id=20 | media_id=1
+2026-12-24 14:18:56,727 | INFO | User favorite removed | user_id=20 | media_id=1
+2026-12-24 14:19:01,460 | INFO | Favorites viewed | user_id=20 | count=1
+2026-12-24 14:19:11,514 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 14:19:59,681 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:19:59,735 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:19:59,776 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:19:59,815 | ERROR | Failed to add review
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\review_repository.py", line 15, in add_review
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<3 lines>...
+        (media_id, user_id, rating, comment)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+2026-12-24 14:19:59,861 | INFO | Bulk reviews processed | user_id=1 | inserted=2 | failed=0
+2026-12-24 14:19:59,892 | INFO | Bulk reviews processed | user_id=1 | inserted=0 | failed=1
+2026-12-24 14:19:59,925 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 14:20:53,502 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:20:53,534 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:20:53,567 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:20:53,594 | ERROR | Failed to add review
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\review_repository.py", line 15, in add_review
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<3 lines>...
+        (media_id, user_id, rating, comment)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+2026-12-24 14:20:53,628 | INFO | Bulk reviews processed | user_id=1 | inserted=2 | failed=0
+2026-12-24 14:20:53,654 | INFO | Bulk reviews processed | user_id=1 | inserted=0 | failed=1
+2026-12-24 14:20:53,687 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 14:21:32,986 | INFO | User login successful | username=isha123
+2026-12-24 14:25:40,166 | WARNING | Registration failed | error=Username already exists.
+2026-12-24 14:25:46,583 | INFO | User login successful | username=isha123
+2026-12-24 14:26:47,905 | INFO | User login successful | username=isha123
+2026-12-24 14:26:56,322 | INFO | Review added | review_id=76 | user_id=20 | media_id=1
+2026-12-24 14:26:56,360 | INFO | Review submitted | media_id=1 | user_id=20 | review_id=76
+2026-12-24 14:26:56,361 | ERROR | Failed to create notification
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\notification_repository.py", line 54, in create_notification
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<4 lines>...
+        (user_id, media_id, review_id, message)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: table notifications has no column named review_id
+2026-12-24 14:26:56,374 | ERROR | Notification observer failed | media_id=1 | review_id=76
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\observers\notification_observer.py", line 91, in update
+    created = create_notification(
+        user_id,
+    ...<2 lines>...
+        message
+    )
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\notification_repository.py", line 54, in create_notification
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<4 lines>...
+        (user_id, media_id, review_id, message)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: table notifications has no column named review_id
+2026-12-24 14:29:05,407 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:29:05,437 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:29:05,465 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:29:05,490 | ERROR | Failed to add review
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\review_repository.py", line 15, in add_review
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<3 lines>...
+        (media_id, user_id, rating, comment)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+2026-12-24 14:29:05,521 | INFO | Bulk reviews processed | user_id=1 | inserted=2 | failed=0
+2026-12-24 14:29:05,545 | INFO | Bulk reviews processed | user_id=1 | inserted=0 | failed=1
+2026-12-24 14:29:05,565 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 14:29:23,152 | INFO | User login successful | username=isha123
+2026-12-24 14:29:27,747 | INFO | Review added | review_id=77 | user_id=20 | media_id=1
+2026-12-24 14:29:27,761 | INFO | Review submitted | media_id=1 | user_id=20 | review_id=77
+2026-12-24 14:29:27,767 | INFO | Notification created | user_id=1 | media_id=1 | review_id=77
+2026-12-24 14:29:58,496 | INFO | Review edited | review_id=77 | user_id=20
+2026-12-24 14:29:58,511 | INFO | Review updated | review_id=77 | user_id=20
+2026-12-24 14:30:23,513 | INFO | Review deleted | review_id=76 | user_id=20
+2026-12-24 14:30:23,538 | INFO | Review deleted | review_id=76 | user_id=20
+2026-12-24 14:31:13,724 | ERROR | Failed to delete review
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\review_repository.py", line 202, in delete_review
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<3 lines>...
+        (review_id, user_id)
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+2026-12-24 14:31:56,247 | INFO | Review added | review_id=78 | user_id=20 | media_id=1
+2026-12-24 14:31:56,263 | INFO | Review submitted | media_id=1 | user_id=20 | review_id=78
+2026-12-24 14:31:56,271 | INFO | Notification created | user_id=1 | media_id=1 | review_id=78
+2026-12-24 14:32:05,464 | ERROR | Failed to delete review
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\review_repository.py", line 202, in delete_review
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<3 lines>...
+        (review_id, user_id)
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+2026-12-24 14:32:48,281 | INFO | Review and related notifications deleted | review_id=78 | user_id=20
+2026-12-24 14:32:48,314 | INFO | Review deleted | review_id=78 | user_id=20
+2026-12-24 14:33:29,155 | INFO | Review and related notifications deleted | review_id=77 | user_id=20
+2026-12-24 14:33:29,188 | INFO | Review deleted | review_id=77 | user_id=20
+2026-12-24 14:34:30,057 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:34:30,118 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:34:30,223 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-24 14:34:30,253 | ERROR | Failed to add review
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\review_repository.py", line 15, in add_review
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<3 lines>...
+        (media_id, user_id, rating, comment)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+2026-12-24 14:34:30,285 | INFO | Bulk reviews processed | user_id=1 | inserted=2 | failed=0
+2026-12-24 14:34:30,311 | INFO | Bulk reviews processed | user_id=1 | inserted=0 | failed=1
+2026-12-24 14:34:30,332 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-24 14:45:42,404 | INFO | User registered | username=abhi
+2026-12-24 14:46:04,328 | INFO | User login successful | username=abhi
+2026-12-24 14:46:13,527 | INFO | User logged out
+2026-12-24 14:46:48,147 | INFO | User login successful | username=abhi
+2026-12-24 14:46:51,666 | INFO | Review added | review_id=79 | user_id=171 | media_id=1
+2026-12-24 14:46:51,693 | INFO | Review submitted | media_id=1 | user_id=171 | review_id=79
+2026-12-24 14:46:51,702 | INFO | Notification created | user_id=1 | media_id=1 | review_id=79
+2026-12-24 14:47:22,594 | INFO | Review edited | review_id=79 | user_id=171
+2026-12-24 14:47:22,619 | INFO | Review updated | review_id=79 | user_id=171
+2026-12-24 14:47:42,925 | INFO | Review and related notifications deleted | review_id=79 | user_id=171
+2026-12-24 14:47:42,973 | INFO | Review deleted | review_id=79 | user_id=171
+2026-12-24 14:48:47,483 | INFO | Review added | review_id=80 | user_id=171 | media_id=1
+2026-12-24 14:48:47,500 | INFO | Review added | review_id=81 | user_id=171 | media_id=3
+2026-12-24 14:48:47,511 | INFO | Review submitted | media_id=1 | user_id=171 | review_id=80
+2026-12-24 14:48:47,512 | INFO | Review submitted | media_id=3 | user_id=171 | review_id=81
+2026-12-24 14:48:47,529 | INFO | Review added | review_id=82 | user_id=171 | media_id=2
+2026-12-24 14:48:47,531 | INFO | Review submitted | media_id=2 | user_id=171 | review_id=82
+2026-12-24 14:48:47,539 | INFO | Notification created | user_id=20 | media_id=2 | review_id=82
+2026-12-24 14:48:47,543 | INFO | No favorite users found | media_id=3
+2026-12-24 14:48:47,554 | INFO | Review added | review_id=83 | user_id=171 | media_id=4
+2026-12-24 14:48:47,556 | INFO | Review submitted | media_id=4 | user_id=171 | review_id=83
+2026-12-24 14:48:47,560 | INFO | No favorite users found | media_id=4
+2026-12-24 14:48:47,578 | INFO | Notification created | user_id=1 | media_id=1 | review_id=80
+2026-12-24 14:48:47,592 | INFO | Review added | review_id=84 | user_id=171 | media_id=3
+2026-12-24 14:48:47,594 | INFO | Review submitted | media_id=3 | user_id=171 | review_id=84
+2026-12-24 14:48:47,612 | INFO | Review added | review_id=85 | user_id=171 | media_id=1
+2026-12-24 14:48:47,614 | INFO | Review submitted | media_id=1 | user_id=171 | review_id=85
+2026-12-24 14:48:47,636 | INFO | Review added | review_id=86 | user_id=171 | media_id=5
+2026-12-24 14:48:47,637 | INFO | Review submitted | media_id=5 | user_id=171 | review_id=86
+2026-12-24 14:48:47,645 | INFO | Review added | review_id=87 | user_id=171 | media_id=2
+2026-12-24 14:48:47,646 | INFO | Review submitted | media_id=2 | user_id=171 | review_id=87
+2026-12-24 14:48:47,670 | INFO | No favorite users found | media_id=3
+2026-12-24 14:48:47,672 | INFO | No favorite users found | media_id=5
+2026-12-24 14:48:47,746 | INFO | Notification created | user_id=1 | media_id=1 | review_id=85
+2026-12-24 14:48:47,764 | INFO | Notification created | user_id=20 | media_id=2 | review_id=87
+2026-12-24 14:48:47,765 | INFO | Bulk review completed | Successful: 8 | Failed: 0
+2026-12-24 14:49:17,986 | INFO | Review added | review_id=88 | user_id=171 | media_id=1
+2026-12-24 14:49:18,031 | INFO | Review submitted | media_id=1 | user_id=171 | review_id=88
+2026-12-24 14:49:18,083 | INFO | Notification created | user_id=1 | media_id=1 | review_id=88
+2026-12-24 14:49:30,011 | INFO | Review added | review_id=89 | user_id=171 | media_id=1
+2026-12-24 14:49:30,028 | INFO | Review added | review_id=90 | user_id=171 | media_id=2
+2026-12-24 14:49:30,034 | INFO | Review submitted | media_id=1 | user_id=171 | review_id=89
+2026-12-24 14:49:30,037 | INFO | Review submitted | media_id=2 | user_id=171 | review_id=90
+2026-12-24 14:49:30,059 | INFO | Review added | review_id=91 | user_id=171 | media_id=3
+2026-12-24 14:49:30,061 | INFO | Review submitted | media_id=3 | user_id=171 | review_id=91
+2026-12-24 14:49:30,063 | INFO | No favorite users found | media_id=3
+2026-12-24 14:49:30,071 | INFO | Review added | review_id=92 | user_id=171 | media_id=5
+2026-12-24 14:49:30,072 | INFO | Review submitted | media_id=5 | user_id=171 | review_id=92
+2026-12-24 14:49:30,075 | INFO | No favorite users found | media_id=5
+2026-12-24 14:49:30,083 | INFO | Review added | review_id=93 | user_id=171 | media_id=1
+2026-12-24 14:49:30,085 | INFO | Review submitted | media_id=1 | user_id=171 | review_id=93
+2026-12-24 14:49:30,093 | INFO | Notification created | user_id=1 | media_id=1 | review_id=93
+2026-12-24 14:49:30,112 | INFO | Notification created | user_id=1 | media_id=1 | review_id=89
+2026-12-24 14:49:30,132 | INFO | Notification created | user_id=20 | media_id=2 | review_id=90
+2026-12-24 14:49:30,142 | INFO | Review added | review_id=94 | user_id=171 | media_id=2
+2026-12-24 14:49:30,143 | INFO | Review submitted | media_id=2 | user_id=171 | review_id=94
+2026-12-24 14:49:30,152 | INFO | Review added | review_id=95 | user_id=171 | media_id=3
+2026-12-24 14:49:30,153 | INFO | Review submitted | media_id=3 | user_id=171 | review_id=95
+2026-12-24 14:49:30,157 | INFO | No favorite users found | media_id=3
+2026-12-24 14:49:30,160 | INFO | Notification created | user_id=20 | media_id=2 | review_id=94
+2026-12-24 14:49:30,169 | INFO | Review added | review_id=96 | user_id=171 | media_id=4
+2026-12-24 14:49:30,170 | INFO | Review submitted | media_id=4 | user_id=171 | review_id=96
+2026-12-24 14:49:30,173 | INFO | No favorite users found | media_id=4
+2026-12-24 14:49:30,174 | INFO | Bulk review completed | Successful: 8 | Failed: 0
+2026-12-24 14:49:48,779 | INFO | Favorite added | user_id=171 | media_id=1
+2026-12-24 14:49:48,780 | INFO | User favorite added | user_id=171 | media_id=1
+2026-12-24 14:49:59,723 | INFO | Favorites viewed | user_id=171 | count=1
+2026-12-24 14:50:07,572 | INFO | Favorite removed | user_id=171 | media_id=1
+2026-12-24 14:50:07,573 | INFO | User favorite removed | user_id=171 | media_id=1
+2026-12-24 14:50:17,253 | INFO | Favorite added | user_id=171 | media_id=1
+2026-12-24 14:50:17,253 | INFO | User favorite added | user_id=171 | media_id=1
+2026-12-24 14:52:08,523 | INFO | Media inserted | media_id=7 | title=Dune Part Two
+2026-12-24 14:52:08,524 | INFO | Media added successfully | ID=7 | Title=Dune Part Two | Type=movie
+2026-12-24 14:52:08,524 | INFO | Media added | user_id=171 | media_id=7
+2026-12-24 14:53:42,298 | WARNING | Login failed | username=Isha
+2026-12-24 14:54:11,217 | WARNING | Login failed | username=isha@123
+2026-12-24 14:54:20,305 | INFO | User login successful | username=isha123
+2026-12-24 14:54:48,078 | INFO | Review added | review_id=97 | user_id=20 | media_id=1
+2026-12-24 14:54:48,123 | INFO | Review submitted | media_id=1 | user_id=20 | review_id=97
+2026-12-24 14:54:48,133 | INFO | Notification created | user_id=1 | media_id=1 | review_id=97
+2026-12-24 14:54:48,141 | INFO | Notification created | user_id=171 | media_id=1 | review_id=97
+2026-12-24 14:55:23,054 | WARNING | Login failed | username=abhi
+2026-12-24 14:56:18,331 | INFO | User login successful | username=abhi
+2026-12-24 14:56:56,116 | INFO | Notifications viewed | user_id=171 | count=1

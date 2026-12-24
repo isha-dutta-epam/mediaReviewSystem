@@ -1,3 +1,4 @@
+
 import argparse
 
 
@@ -11,83 +12,94 @@ def create_parser():
     parser.add_argument(
         "--register",
         nargs=2,
-        metavar=("USERNAME", "PASSWORD"),
-        help="Register a new user"
+        metavar=("USERNAME", "PASSWORD")
     )
 
     parser.add_argument(
         "--login",
         nargs=2,
-        metavar=("USERNAME", "PASSWORD"),
-        help="Login and generate JWT token"
+        metavar=("USERNAME", "PASSWORD")
     )
 
+    parser.add_argument("--logout", action="store_true")
+    parser.add_argument("--token", type=str)
+
+    # Media
     parser.add_argument(
-        "--token",
-        type=str,
-        help="JWT authentication token"
+        "--add-media",
+        nargs=3,
+        metavar=("TITLE", "TYPE", "GENRE")
     )
 
-    # Media commands
-    parser.add_argument(
-        "--list",
-        action="store_true",
-        help="View all media"
-    )
+    parser.add_argument("--list", action="store_true")
+    parser.add_argument("--search", type=str)
+    parser.add_argument("--top-rated", action="store_true")
 
-    parser.add_argument(
-        "--search",
-        type=str,
-        help="Search media by title"
-    )
-
-    parser.add_argument(
-        "--top-rated",
-        action="store_true",
-        help="Get top-rated media"
-    )
-
-    # Review commands
+    # Reviews
     parser.add_argument(
         "--review",
         nargs=3,
-        metavar=("MEDIA_ID", "RATING", "COMMENT"),
-        help="Submit review using JWT authentication"
+        metavar=("MEDIA_ID", "RATING", "COMMENT")
     )
 
     parser.add_argument(
         "--reviews",
         type=int,
-        metavar="MEDIA_ID",
-        help="View reviews for a media item"
-    )
-
-    parser.add_argument(
-        "--recommend",
-        type=int,
-        metavar="USER_ID",
-        help="Recommend media for user"
+        metavar="MEDIA_ID"
     )
 
     parser.add_argument(
         "--bulk-review",
         type=str,
-        metavar="FILE_NAME",
-        help="Submit multiple reviews from CSV"
+        metavar="FILE_NAME"
     )
 
+    parser.add_argument("--workers", type=int, default=4)
+
+    # Edit review
+    parser.add_argument(
+        "--edit-review",
+        nargs=3,
+        metavar=("REVIEW_ID", "RATING", "COMMENT"),
+        help="Edit your own review"
+    )
+
+    # Delete review
+    parser.add_argument(
+        "--delete-review",
+        type=int,
+        metavar="REVIEW_ID",
+        help="Delete your own review"
+    )
+
+    # Recommendations
+    parser.add_argument(
+        "--recommend",
+        action="store_true"
+    )
+
+    # Notifications
     parser.add_argument(
         "--notification",
+        action="store_true"
+    )
+
+    # Favorites
+    parser.add_argument(
+        "--favorite",
         type=int,
-        metavar="MEDIA_ID",
-        help="Get notifications for a media item"
+        metavar="MEDIA_ID"
     )
 
     parser.add_argument(
-        "--workers",
+        "--unfavorite",
         type=int,
-        default=4,
-        help="Number of worker threads"
+        metavar="MEDIA_ID"
+    )
+
+    parser.add_argument(
+        "--my-favorites",
+        action="store_true"
     )
 
     return parser
