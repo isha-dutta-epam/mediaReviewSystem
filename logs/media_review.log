@@ -266,3 +266,72 @@ sqlite3.IntegrityError: FOREIGN KEY constraint failed
 2026-12-24 14:55:23,054 | WARNING | Login failed | username=abhi
 2026-12-24 14:56:18,331 | INFO | User login successful | username=abhi
 2026-12-24 14:56:56,116 | INFO | Notifications viewed | user_id=171 | count=1
+2026-12-28 10:14:34,736 | WARNING | Login failed | username=isha@123
+2026-12-28 10:14:46,732 | INFO | User login successful | username=isha123
+2026-12-28 10:14:54,999 | INFO | Favorites viewed | user_id=20 | count=1
+2026-12-28 11:30:47,345 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-28 11:30:47,375 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-28 11:30:47,405 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-28 11:30:47,431 | ERROR | Failed to add review
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\review_repository.py", line 15, in add_review
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<3 lines>...
+        (media_id, user_id, rating, comment)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+2026-12-28 11:30:47,463 | INFO | Bulk reviews processed | user_id=1 | inserted=2 | failed=0
+2026-12-28 11:30:47,488 | INFO | Bulk reviews processed | user_id=1 | inserted=0 | failed=1
+2026-12-28 11:30:47,508 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-28 11:34:25,906 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-28 11:34:25,933 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-28 11:34:25,960 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-28 11:34:25,984 | ERROR | Failed to add review
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\review_repository.py", line 15, in add_review
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<3 lines>...
+        (media_id, user_id, rating, comment)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+2026-12-28 11:34:26,015 | INFO | Bulk reviews processed | user_id=1 | inserted=2 | failed=0
+2026-12-28 11:34:26,040 | INFO | Bulk reviews processed | user_id=1 | inserted=0 | failed=1
+2026-12-28 11:34:26,058 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-28 11:36:37,361 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-28 11:36:37,392 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-28 11:36:37,420 | INFO | Review added | review_id=1 | user_id=1 | media_id=1
+2026-12-28 11:36:37,447 | ERROR | Failed to add review
+Traceback (most recent call last):
+  File "C:\Users\IshaDutta\Downloads\media-review-system-structure (1)\media-review-system\database\review_repository.py", line 15, in add_review
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        """
+        ^^^
+    ...<3 lines>...
+        (media_id, user_id, rating, comment)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+2026-12-28 11:36:37,476 | INFO | Bulk reviews processed | user_id=1 | inserted=2 | failed=0
+2026-12-28 11:36:37,497 | INFO | Bulk reviews processed | user_id=1 | inserted=0 | failed=1
+2026-12-28 11:36:37,513 | INFO | Bulk review completed | Successful: 4 | Failed: 0
+2026-12-28 11:36:44,671 | INFO | User login successful | username=isha123
+2026-12-28 11:49:07,111 | INFO | Favorite added | user_id=20 | media_id=3
+2026-12-28 11:49:07,112 | INFO | User favorite added | user_id=20 | media_id=3
+2026-12-28 11:49:29,737 | INFO | Favorites viewed | user_id=20 | count=2
+2026-12-28 11:49:55,925 | INFO | Favorite removed | user_id=20 | media_id=2
+2026-12-28 11:49:55,926 | INFO | User favorite removed | user_id=20 | media_id=2
+2026-12-28 11:49:58,940 | INFO | Favorites viewed | user_id=20 | count=1
+2026-12-28 11:50:29,814 | INFO | Notifications viewed | user_id=20 | count=4
+2026-12-28 11:51:50,612 | INFO | Notifications viewed | user_id=20 | count=4

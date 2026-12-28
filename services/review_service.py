@@ -14,8 +14,6 @@ from cache.redis_cache import (
 from database.review_repository import (
     add_review,
     get_reviews_by_media,
-    add_bulk_reviews,
-    edit_review as update_review,
     delete_review as remove_review
 )
 
@@ -81,6 +79,7 @@ def submit_review(media_id, user_id, rating, comment):
             comment.strip()
         )
 
+        # Invalidate old review cache
         invalidate_cached_reviews(media_id)
 
         logger.info(
@@ -90,6 +89,7 @@ def submit_review(media_id, user_id, rating, comment):
 
     except sqlite3.IntegrityError as error:
         logger.exception("Review database error")
+
         raise ValueError(
             f"Could not save review: {error}"
         ) from error
@@ -102,6 +102,7 @@ def submit_review(media_id, user_id, rating, comment):
         comment.strip()
     )
 
+    # Notify observers
     review_subject.notify(review)
 
     return review
@@ -111,14 +112,15 @@ def submit_review(media_id, user_id, rating, comment):
 
 def get_media_reviews(media_id):
 
-    if media_id <= 0:
+    if not isinstance(media_id, int) or media_id <= 0:
         raise ValueError("Media ID must be positive.")
 
+    # First check Redis
     cached_reviews = get_cached_reviews(media_id)
 
     if cached_reviews is not None:
 
-        print("[REDIS] Cache HIT")
+        print("[REDIS] Cache HIT - Reviews")
 
         return [
             Review(
@@ -131,6 +133,7 @@ def get_media_reviews(media_id):
             for item in cached_reviews
         ]
 
+    # Cache MISS: Fetch from SQLite
     print("[REDIS] Cache MISS - Fetching from SQLite")
 
     rows = get_reviews_by_media(media_id)
@@ -149,6 +152,7 @@ def get_media_reviews(media_id):
 
         reviews.append(review)
 
+    # Convert reviews into JSON-compatible dictionaries
     reviews_data = [
         {
             "review_id": review.review_id,
@@ -160,6 +164,7 @@ def get_media_reviews(media_id):
         for review in reviews
     ]
 
+    # Store reviews in Redis
     set_cached_reviews(media_id, reviews_data)
 
     return reviews
@@ -178,12 +183,12 @@ def edit_user_review(review_id, user_id, rating, comment):
     if not comment or not comment.strip():
         raise ValueError("Comment cannot be empty.")
 
-    # Check review ownership and retrieve media ID.
     conn = get_connection()
 
     try:
         cursor = conn.cursor()
 
+        # Check review ownership
         cursor.execute(
             """
             SELECT media_id
@@ -195,26 +200,29 @@ def edit_user_review(review_id, user_id, rating, comment):
 
         result = cursor.fetchone()
 
+        if result is None:
+            raise ValueError(
+                "Review not found or you are not authorized to edit it."
+            )
+
+        media_id = result[0]
+
+        # Update review
+        cursor.execute(
+            """
+            UPDATE reviews
+            SET rating = ?, comment = ?
+            WHERE id = ? AND user_id = ?
+            """,
+            (rating, comment.strip(), review_id, user_id)
+        )
+
+        conn.commit()
+
     finally:
         conn.close()
 
-    if result is None:
-        raise ValueError(
-            "Review not found or you are not authorized to edit it."
-        )
-
-    media_id = result[0]
-
-    updated = update_review(
-        review_id,
-        user_id,
-        rating,
-        comment.strip()
-    )
-
-    if not updated:
-        raise ValueError("Review could not be updated.")
-
+    # Invalidate old review cache
     invalidate_cached_reviews(media_id)
 
     logger.info(
@@ -234,7 +242,6 @@ def delete_user_review(review_id, user_id):
     if review_id <= 0 or user_id <= 0:
         raise ValueError("Invalid review ID or user ID.")
 
-    # Retrieve media ID only if the review belongs to this user.
     conn = get_connection()
 
     try:
@@ -266,6 +273,7 @@ def delete_user_review(review_id, user_id):
     if not deleted:
         raise ValueError("Review could not be deleted.")
 
+    # Invalidate old review cache
     invalidate_cached_reviews(media_id)
 
     logger.info(
@@ -290,7 +298,12 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
 
     reviews = []
 
-    with open(file_name, "r", newline="", encoding="utf-8-sig") as file:
+    with open(
+        file_name,
+        "r",
+        newline="",
+        encoding="utf-8-sig"
+    ) as file:
 
         reader = csv.DictReader(file)
 
@@ -300,7 +313,9 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
             "comment"
         }
 
-        if not required_columns.issubset(set(reader.fieldnames or [])):
+        if not required_columns.issubset(
+            set(reader.fieldnames or [])
+        ):
             raise ValueError(
                 "CSV must contain media_id, rating, comment"
             )
@@ -329,7 +344,10 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
                 })
 
             except (ValueError, TypeError, AttributeError) as error:
-                print(f"[ERROR] Row {row_number}: {error}")
+
+                print(
+                    f"[ERROR] Row {row_number}: {error}"
+                )
 
     if not reviews:
         print("No valid reviews found.")
@@ -366,7 +384,9 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
                 thread_name
             )
 
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+    with ThreadPoolExecutor(
+        max_workers=max_workers
+    ) as executor:
 
         futures = [
             executor.submit(process_review, review)
@@ -378,6 +398,7 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
             success, row_number, result, thread_name = future.result()
 
             if success:
+
                 inserted += 1
 
                 print(
@@ -387,6 +408,7 @@ def submit_bulk_reviews(file_name, user_id, max_workers=4):
                 )
 
             else:
+
                 failed += 1
 
                 print(

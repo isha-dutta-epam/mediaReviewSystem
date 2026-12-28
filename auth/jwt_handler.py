@@ -1,6 +1,8 @@
 import os
 import jwt
+from dotenv import load_dotenv
 
+load_dotenv()
 from datetime import datetime, timedelta, timezone
 
 
@@ -10,7 +12,7 @@ TOKEN_EXPIRY_HOURS = 24
 
 def get_secret_key():
 
-    secret = os.environ.get("JWT_SECRET_KEY")
+    secret = os.getenv("JWT_SECRET_KEY")
 
     if not secret or len(secret) < 32:
         raise RuntimeError(
