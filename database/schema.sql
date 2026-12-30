@@ -14,12 +14,15 @@ CREATE TABLE IF NOT EXISTS media (
 
 CREATE TABLE IF NOT EXISTS reviews (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    media_id INTEGER,
-    user_id INTEGER,
+    media_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
     rating INTEGER CHECK(rating >= 1 AND rating <= 5),
     comment TEXT,
+
     FOREIGN KEY(media_id) REFERENCES media(id),
-    FOREIGN KEY(user_id) REFERENCES users(id)
+    FOREIGN KEY(user_id) REFERENCES users(id),
+
+    UNIQUE(media_id, user_id)
 );
 
 CREATE TABLE IF NOT EXISTS notifications (

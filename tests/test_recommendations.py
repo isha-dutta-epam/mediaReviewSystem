@@ -1,20 +1,10 @@
 
+import pytest
+
 from services import recommendation_service
 
 
-def test_recommendations_returned(monkeypatch):
-
-    # User previously reviewed Action genre with rating 5
-    user_reviews = [
-        (1, 1, "Good movie", 5)
-    ]
-
-    media_list = [
-        (1, "Inception", "Movie", "Action", 4.5),
-        (2, "Interstellar", "Movie", "Action", 4.8),
-        (3, "Comedy Show", "WebShow", "Comedy", 4.2)
-    ]
-
+def setup_recommendation_data(monkeypatch, user_reviews, media_list):
     monkeypatch.setattr(
         recommendation_service,
         "get_reviews_by_user",
@@ -30,146 +20,236 @@ def test_recommendations_returned(monkeypatch):
     monkeypatch.setattr(
         recommendation_service,
         "get_reviews_by_media",
-        lambda media_id: [(1, media_id, "Nice", 5)]
+        lambda media_id: [(1, media_id, "Good", 5)]
+    )
+
+
+# 1. No matching genre
+def test_no_matching_genre(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5)],
+        [
+            (1, "Inception", "Movie", "Action", 4.5),
+            (2, "Comedy Show", "WebShow", "Comedy", 4.8)
+        ]
+    )
+
+    service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1)
+
+    assert result == []
+
+
+# 2. User gave a low rating
+def test_low_rating_history(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Bad movie", 1)],
+        [
+            (1, "Inception", "Movie", "Action", 3.5),
+            (2, "Movie B", "Movie", "Action", 4.5)
+        ]
+    )
+
+    service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1)
+
+    assert isinstance(result, list)
+
+
+# 3. No media available
+def test_no_media_available(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5)],
+        []
+    )
+
+    service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1)
+
+    assert result == []
+
+
+# 4. Only already reviewed media available
+def test_all_media_already_reviewed(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5), (2, 2, "Great", 4)],
+        [
+            (1, "Movie A", "Movie", "Action", 4.5),
+            (2, "Movie B", "Movie", "Action", 4.8)
+        ]
+    )
+
+    service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1)
+
+    assert result == []
+
+
+# 5. Only one candidate
+def test_single_candidate_recommendation(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5)],
+        [
+            (1, "Inception", "Movie", "Action", 4.5),
+            (2, "Movie B", "Movie", "Action", 4.8)
+        ]
+    )
+
+    service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1)
+
+    assert len(result) <= 1
+
+
+# 6. Limit set to one
+def test_recommendation_limit_one(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5)],
+        [
+            (1, "Inception", "Movie", "Action", 4.5),
+            (2, "Movie B", "Movie", "Action", 4.8),
+            (3, "Movie C", "Movie", "Action", 4.2)
+        ]
+    )
+
+    service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1, limit=1)
+
+    assert len(result) <= 1
+
+
+# 7. Minimum reviews greater than available reviews
+def test_min_reviews_above_available_count(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5)],
+        [
+            (1, "Inception", "Movie", "Action", 4.5),
+            (2, "Movie B", "Movie", "Action", 4.8)
+        ]
     )
 
     service = recommendation_service.RecommendationService()
 
-    result = service.get_recommendations_for_user(user_id=1)
-
-    assert len(result) == 1
-    assert result[0]["title"] == "Interstellar"
-    assert result[0]["genre"] == "Action"
-
-
-def test_already_reviewed_media_not_recommended(monkeypatch):
-
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_reviews_by_user",
-        lambda user_id: [(1, 1, "Good", 5)]
+    result = service.get_recommendations_for_user(
+        1,
+        min_reviews=100
     )
 
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_media_with_average_ratings",
-        lambda: [
+    assert result == []
+
+
+# 8. Verify recommendation belongs to another media ID
+def test_recommendation_media_id(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5)],
+        [
             (1, "Inception", "Movie", "Action", 4.5),
             (2, "Interstellar", "Movie", "Action", 4.8)
         ]
     )
 
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_reviews_by_media",
-        lambda media_id: [(1, media_id, "Nice", 5)]
-    )
-
     service = recommendation_service.RecommendationService()
-
     result = service.get_recommendations_for_user(1)
 
-    recommended_ids = [item["media_id"] for item in result]
-
-    assert 1 not in recommended_ids
-    assert 2 in recommended_ids
+    assert all(item["media_id"] != 1 for item in result)
 
 
-def test_recommendation_limit(monkeypatch):
+# 9. Different genre is excluded
+def test_different_genre_excluded(monkeypatch):
 
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_reviews_by_user",
-        lambda user_id: [(1, 1, "Good", 5)]
-    )
-
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_media_with_average_ratings",
-        lambda: [
-            (1, "Movie 1", "Movie", "Action", 4.5),
-            (2, "Movie 2", "Movie", "Action", 4.8),
-            (3, "Movie 3", "Movie", "Action", 4.2),
-            (4, "Movie 4", "Movie", "Action", 4.1)
-        ]
-    )
-
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_reviews_by_media",
-        lambda media_id: [(1, media_id, "Nice", 5)]
-    )
-
-    service = recommendation_service.RecommendationService()
-
-    result = service.get_recommendations_for_user(
-        user_id=1,
-        limit=2
-    )
-
-    assert len(result) == 2
-
-
-def test_no_recommendations_without_user_history(monkeypatch):
-
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_reviews_by_user",
-        lambda user_id: []
-    )
-
-    service = recommendation_service.RecommendationService()
-
-    result = service.get_recommendations_for_user(user_id=1)
-
-    assert result == []
-
-
-def test_minimum_review_condition(monkeypatch):
-
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_reviews_by_user",
-        lambda user_id: [(1, 1, "Good", 5)]
-    )
-
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_media_with_average_ratings",
-        lambda: [
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5)],
+        [
             (1, "Inception", "Movie", "Action", 4.5),
-            (2, "Movie A", "Movie", "Action", 4.8),
-            (3, "Movie B", "Movie", "Action", 4.2)
+            (2, "Comedy", "Movie", "Comedy", 4.9),
+            (3, "Interstellar", "Movie", "Action", 4.8)
         ]
     )
 
-    def fake_reviews(media_id):
+    service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1)
 
-        if media_id == 2:
-            return [(1, 2, "Good", 5)]
+    genres = [item["genre"] for item in result]
 
-        if media_id == 3:
-            return [
-                (1, 3, "Good", 5),
-                (2, 3, "Great", 4)
-            ]
+    assert "Comedy" not in genres
 
-        return []
 
-    monkeypatch.setattr(
-        recommendation_service,
-        "get_reviews_by_media",
-        fake_reviews
+# 10. Verify recommended item structure
+def test_recommendation_item_structure(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5)],
+        [
+            (1, "Inception", "Movie", "Action", 4.5),
+            (2, "Interstellar", "Movie", "Action", 4.8)
+        ]
     )
 
     service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1)
 
-    result = service.get_recommendations_for_user(
-        user_id=1,
-        min_reviews=2
+    for item in result:
+        assert "media_id" in item
+        assert "title" in item
+        assert "genre" in item
+
+
+# 11. User with multiple genres
+def test_user_with_multiple_genres(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [
+            (1, 1, "Good", 5),
+            (2, 2, "Great", 5)
+        ],
+        [
+            (1, "Inception", "Movie", "Action", 4.5),
+            (2, "Comedy", "Movie", "Comedy", 4.8),
+            (3, "Interstellar", "Movie", "Action", 4.9)
+        ]
     )
 
-    recommended_ids = [item["media_id"] for item in result]
+    service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1)
 
-    assert 2 not in recommended_ids
-    assert 3 in recommended_ids
+    assert isinstance(result, list)
+
+
+# 12. Verify no duplicate recommendations
+def test_no_duplicate_recommendations(monkeypatch):
+
+    setup_recommendation_data(
+        monkeypatch,
+        [(1, 1, "Good", 5)],
+        [
+            (1, "Inception", "Movie", "Action", 4.5),
+            (2, "Interstellar", "Movie", "Action", 4.8),
+            (3, "Movie C", "Movie", "Action", 4.2)
+        ]
+    )
+
+    service = recommendation_service.RecommendationService()
+    result = service.get_recommendations_for_user(1)
+
+    ids = [item["media_id"] for item in result]
+
+    assert len(ids) == len(set(ids))

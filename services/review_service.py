@@ -11,7 +11,7 @@ from cache.redis_cache import (
     invalidate_cached_reviews
 )
 
-from database.review_repository import (
+from repositories.review_repository import (
     add_review,
     get_reviews_by_media,
     delete_review as remove_review
@@ -38,12 +38,15 @@ review_subject.attach(notification_observer)
 
 def submit_review(media_id, user_id, rating, comment):
 
+    # 1. Validate IDs
     if media_id <= 0 or user_id <= 0:
         raise ValueError("Media ID and User ID must be positive.")
 
+    # 2. Validate rating
     if not 1 <= rating <= 5:
         raise ValueError("Rating must be between 1 and 5.")
 
+    # 3. Validate comment
     if not comment or not comment.strip():
         raise ValueError("Comment cannot be empty.")
 
@@ -52,6 +55,7 @@ def submit_review(media_id, user_id, rating, comment):
     try:
         cursor = conn.cursor()
 
+        # 4. Check whether media exists
         cursor.execute(
             "SELECT id FROM media WHERE id = ?",
             (media_id,)
@@ -60,6 +64,7 @@ def submit_review(media_id, user_id, rating, comment):
         if cursor.fetchone() is None:
             raise ValueError("Media ID does not exist.")
 
+        # 5. Check whether user exists
         cursor.execute(
             "SELECT id FROM users WHERE id = ?",
             (user_id,)
@@ -68,9 +73,28 @@ def submit_review(media_id, user_id, rating, comment):
         if cursor.fetchone() is None:
             raise ValueError("User ID does not exist.")
 
+        # 6. Prevent duplicate review by the same user
+        cursor.execute(
+            """
+            SELECT id
+            FROM reviews
+            WHERE media_id = ? AND user_id = ?
+            """,
+            (media_id, user_id)
+        )
+
+        existing_review = cursor.fetchone()
+
+        if existing_review:
+            raise ValueError(
+                "You have already reviewed this media. "
+                "Please edit your existing review."
+            )
+
     finally:
         conn.close()
 
+    # 7. Insert review into database
     try:
         review_id = add_review(
             media_id,
@@ -79,21 +103,25 @@ def submit_review(media_id, user_id, rating, comment):
             comment.strip()
         )
 
-        # Invalidate old review cache
+        # 8. Invalidate Redis cache
         invalidate_cached_reviews(media_id)
 
         logger.info(
             "Review submitted | media_id=%s | user_id=%s | review_id=%s",
-            media_id, user_id, review_id
+            media_id,
+            user_id,
+            review_id
         )
 
     except sqlite3.IntegrityError as error:
         logger.exception("Review database error")
 
         raise ValueError(
-            f"Could not save review: {error}"
+            "You have already reviewed this media, "
+            "or the review could not be saved."
         ) from error
 
+    # 9. Create Review object
     review = Review(
         review_id,
         media_id,
@@ -102,7 +130,7 @@ def submit_review(media_id, user_id, rating, comment):
         comment.strip()
     )
 
-    # Notify observers
+    # 10. Notify observers
     review_subject.notify(review)
 
     return review
@@ -174,12 +202,15 @@ def get_media_reviews(media_id):
 
 def edit_user_review(review_id, user_id, rating, comment):
 
+    # 1. Validate review ID and user ID
     if review_id <= 0 or user_id <= 0:
         raise ValueError("Invalid review ID or user ID.")
 
+    # 2. Validate rating
     if not 1 <= rating <= 5:
         raise ValueError("Rating must be between 1 and 5.")
 
+    # 3. Validate comment
     if not comment or not comment.strip():
         raise ValueError("Comment cannot be empty.")
 
@@ -188,7 +219,7 @@ def edit_user_review(review_id, user_id, rating, comment):
     try:
         cursor = conn.cursor()
 
-        # Check review ownership
+        # 4. Check review ownership
         cursor.execute(
             """
             SELECT media_id
@@ -207,7 +238,7 @@ def edit_user_review(review_id, user_id, rating, comment):
 
         media_id = result[0]
 
-        # Update review
+        # 5. Update review
         cursor.execute(
             """
             UPDATE reviews
@@ -219,22 +250,42 @@ def edit_user_review(review_id, user_id, rating, comment):
 
         conn.commit()
 
+    except Exception:
+        conn.rollback()
+        logger.exception(
+            "Failed to edit review | review_id=%s | user_id=%s",
+            review_id, user_id
+        )
+        raise
+
     finally:
         conn.close()
 
-    # Invalidate old review cache
+    # 6. Invalidate Redis cache
     invalidate_cached_reviews(media_id)
 
+    # 7. Log successful update
     logger.info(
         "Review updated | review_id=%s | user_id=%s",
         review_id, user_id
     )
 
-    print("Review updated successfully.")
+    # 8. Create updated Review object
+    review = Review(
+        review_id,
+        media_id,
+        user_id,
+        rating,
+        comment.strip()
+    )
+
+    # 9. Notify observers about updated review
+    review_subject.notify(review, action="updated")
+
+    # 10. Success message
+    print("Review updated successfully!")
 
     return True
-
-
 # ---------------- DELETE REVIEW ----------------
 
 def delete_user_review(review_id, user_id):

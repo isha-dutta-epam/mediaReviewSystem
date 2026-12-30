@@ -1,11 +1,11 @@
 
-from database.favorite_repository import (
+from repositories.favorite_repository import (
     add_favorite as save_favorite,
     remove_favorite as delete_favorite,
     get_favorites_by_user
 )
 
-from database.media_repository import get_media_by_id
+from repositories.media_repository import get_media_by_id
 from utils.logger import logger
 
 

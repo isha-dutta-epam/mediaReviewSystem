@@ -1,3 +1,4 @@
+
 from observers.subject import ReviewSubject
 
 
@@ -5,9 +6,11 @@ class DummyObserver:
 
     def __init__(self):
         self.received_reviews = []
+        self.received_actions = []
 
-    def update(self, review):
+    def update(self, review, action="added"):
         self.received_reviews.append(review)
+        self.received_actions.append(action)
 
 
 def test_observer_attach_and_notify():
@@ -27,6 +30,7 @@ def test_observer_attach_and_notify():
 
     assert len(observer.received_reviews) == 1
     assert observer.received_reviews[0] == review
+    assert observer.received_actions[0] == "added"
 
 
 def test_observer_detach():

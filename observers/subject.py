@@ -10,7 +10,7 @@ class ReviewSubject:
     def detach(self, observer):
         self.observers.remove(observer)
 
-    def notify(self, review):
+    def notify(self, review, action="added"):
 
         for observer in self.observers:
-            observer.update(review)
+            observer.update(review, action=action)

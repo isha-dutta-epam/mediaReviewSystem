@@ -1,3 +1,5 @@
+
+
 import sqlite3
 from pathlib import Path
 
@@ -37,19 +39,30 @@ def seed_data(cursor):
     )
 
     sample_users = [
-        ("alice",),
-        ("bob",),
-        ("charlie",)
+        "alice",
+        "bob",
+        "charlie"
     ]
 
     for username in sample_users:
+
         cursor.execute(
             """
-            INSERT OR IGNORE INTO users (username)
-            VALUES (?)
+            SELECT id FROM users
+            WHERE username = ?
             """,
-            username
+            (username,)
         )
+
+        if cursor.fetchone() is None:
+
+            cursor.execute(
+                """
+                INSERT INTO users (username)
+                VALUES (?)
+                """,
+                (username,)
+            )
 
 
 def table_exists(cursor, table_name):
@@ -68,9 +81,14 @@ def table_exists(cursor, table_name):
 
 def get_columns(cursor, table_name):
 
-    cursor.execute(f"PRAGMA table_info({table_name})")
+    cursor.execute(
+        f"PRAGMA table_info({table_name})"
+    )
 
-    return [column[1] for column in cursor.fetchall()]
+    return [
+        column[1]
+        for column in cursor.fetchall()
+    ]
 
 
 def add_column_if_missing(
@@ -86,6 +104,7 @@ def add_column_if_missing(
     columns = get_columns(cursor, table_name)
 
     if column_name not in columns:
+
         cursor.execute(
             f"""
             ALTER TABLE {table_name}
@@ -111,7 +130,6 @@ def migrate_notifications(cursor):
         "created_at"
     }
 
-    # Already using the new schema.
     if required_columns.issubset(set(columns)):
         return
 
@@ -144,7 +162,10 @@ def migrate_notifications(cursor):
         """
     )
 
-    old_columns = get_columns(cursor, "notifications_legacy")
+    old_columns = get_columns(
+        cursor,
+        "notifications_legacy"
+    )
 
     old_id = (
         "notification_id"
@@ -187,26 +208,37 @@ def migrate_notifications(cursor):
         """
     )
 
-    cursor.execute("DROP TABLE notifications_legacy")
+    cursor.execute(
+        "DROP TABLE notifications_legacy"
+    )
 
     print("[INFO] Notifications migration completed.")
 
 
 def init_db():
 
-    DB_NAME.parent.mkdir(parents=True, exist_ok=True)
+    DB_NAME.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     conn = get_connection()
 
     try:
 
-        with open(SCHEMA_FILE, "r", encoding="utf-8") as file:
+        with open(
+            SCHEMA_FILE,
+            "r",
+            encoding="utf-8"
+        ) as file:
+
             schema = file.read()
 
         conn.executescript(schema)
 
         cursor = conn.cursor()
 
+        # Add password_hash if missing
         add_column_if_missing(
             cursor,
             "users",
@@ -214,33 +246,31 @@ def init_db():
             "TEXT"
         )
 
+        # Migrate old notifications table
         migrate_notifications(cursor)
 
-        cursor.execute("SELECT COUNT(*) FROM media")
+        # Check whether media data exists
+        cursor.execute(
+            "SELECT COUNT(*) FROM media"
+        )
 
-        if cursor.fetchone()[0] == 0:
+        media_count = cursor.fetchone()[0]
+
+        if media_count == 0:
+
             seed_data(cursor)
+
             print("[INFO] Sample data inserted.")
-
-        else:
-            sample_users = ["alice", "bob", "charlie"]
-
-            for username in sample_users:
-                cursor.execute(
-                    """
-                    INSERT OR IGNORE INTO users (username)
-                    VALUES (?)
-                    """,
-                    (username,)
-                )
 
         conn.commit()
 
     except Exception:
+
         conn.rollback()
         raise
 
     finally:
+
         conn.close()
 
     print("[INFO] Database initialized successfully.")

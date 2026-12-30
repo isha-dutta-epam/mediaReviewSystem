@@ -1,4 +1,4 @@
-from database.user_repository import (
+from repositories.user_repository import (
     create_user,
     get_user_by_username,
     set_password_for_existing_user

@@ -1,7 +1,7 @@
 from collections import defaultdict
 
-from database.media_repository import get_media_with_average_ratings
-from database.review_repository import (
+from repositories.media_repository import get_media_with_average_ratings
+from repositories.review_repository import (
     get_reviews_by_media,
     get_reviews_by_user
 )
@@ -26,6 +26,10 @@ class RecommendationService:
 
         # Step 2: Get all media
         media_list = get_media_with_average_ratings()
+
+        # No media available
+        if not media_list:
+            return []
 
         # Step 3: Identify already reviewed media
         reviewed_media_ids = {
