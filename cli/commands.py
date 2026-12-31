@@ -22,14 +22,14 @@ from services.review_service import (
     edit_user_review,
     delete_user_review
 )
-
 from services.user_service import (
     register_user,
-    login_user
+    login_user,
+    logout_user
 )
 
 from auth.jwt_handler import verify_token
-from auth.session import save_token, get_token, clear_token
+from auth.session import get_token
 from utils.logger import logger
 
 
@@ -75,12 +75,11 @@ def run_command(args):
         username, password = args.login
 
         try:
-            token = login_user(username, password)
-            save_token(token)
+            login_user(username, password)
 
             print("\n[SUCCESS] Login successful!")
             print("Your session has been saved.")
-            print("You do not need to provide the token with every command.")
+            
 
             logger.info("User login successful | username=%s", username)
 
@@ -92,10 +91,15 @@ def run_command(args):
 
     elif args.logout:
 
-        clear_token()
+        try:
+            logout_user()
 
-        print("[SUCCESS] Logged out successfully.")
-        logger.info("User logged out")
+            print("[SUCCESS] Logged out successfully.")
+            logger.info("User logged out")
+
+        except ValueError as error:
+            print(f"[WARNING] {error}")
+            logger.warning("Logout failed | error=%s", error)
 
     # ---------------- ADD MEDIA ----------------
 
